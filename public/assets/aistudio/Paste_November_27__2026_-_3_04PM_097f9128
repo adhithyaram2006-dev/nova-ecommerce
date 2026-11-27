@@ -1,0 +1,1080 @@
+You are now implementing the most security-critical backend phase of the NOVA ecommerce application.
+
+This is NOT a frontend redesign.
+
+This is NOT a generic Razorpay integration.
+
+This task establishes the trusted server-side checkout boundary so the browser can no longer be authoritative for:
+
+- product price
+- discount
+- coupon validity
+- tax
+- shipping
+- inventory
+- order totals
+- payment status
+- order status
+
+The existing NOVA architecture is:
+
+React 19 + TypeScript + Vite
+React Router
+Tailwind CSS
+Supabase Auth
+Supabase PostgreSQL
+Supabase RLS
+Supabase repositories
+Product-level inventory
+Razorpay to be integrated
+
+Before changing anything, read:
+
+- `/docs/BACKEND_MIGRATION.md`
+- `/docs/ARCHITECTURE.md`
+- `/docs/SUPABASE_ARCHITECTURE.md`
+- `/docs/AUTHENTICATION.md`
+- `/docs/SUPABASE_DATA_MIGRATION.md`
+- `src/types.ts`
+- `src/context/AuthContext.tsx`
+- `src/context/StoreContext.tsx`
+- `src/pages/CheckoutPage.tsx`
+- `src/pages/OrderSuccess.tsx`
+- `src/data/repositories/orderRepository.ts`
+- `src/data/repositories/productRepository.ts`
+- `src/data/repositories/couponRepository.ts`
+- existing Zod checkout schemas
+- all existing Supabase migrations
+- current Supabase client configuration
+
+Understand the existing checkout flow before modifying it.
+
+==================================================
+1. NON-NEGOTIABLE SECURITY MODEL
+==================================================
+
+The browser is NOT trusted.
+
+Never trust client-provided:
+
+- unit price
+- subtotal
+- discount amount
+- tax amount
+- shipping amount
+- grand total
+- product name
+- product image
+- coupon discount
+- stock availability
+- payment status
+- order status
+
+The client may provide:
+
+- authenticated user/session
+- product IDs
+- variant IDs if applicable
+- requested quantities
+- coupon code
+- shipping/address identifier or validated shipping information
+
+The trusted backend must independently determine everything else.
+
+The authoritative flow must be:
+
+Browser
+→ authenticated Supabase session
+→ trusted server-side checkout operation
+→ validate input
+→ read authoritative products/prices/inventory
+→ validate coupon
+→ calculate totals
+→ create pending order
+→ create Razorpay order
+→ return only safe payment information
+→ customer completes Razorpay payment
+→ Razorpay callback/webhook/server verification
+→ verify payment authenticity
+→ finalize payment/order
+→ atomically decrement inventory
+→ return final state
+
+Do NOT implement authoritative checkout entirely inside React.
+
+==================================================
+2. CHOOSE THE TRUSTED SERVER BOUNDARY
+==================================================
+
+Use Supabase Edge Functions for operations requiring:
+
+- Razorpay secret
+- Razorpay API calls
+- trusted checkout orchestration
+- payment verification
+- webhook handling
+
+Use PostgreSQL transactional operations/RPC where appropriate for:
+
+- atomic inventory reservation/decrement
+- transactional order/order_item creation
+- preventing stock races
+
+Do NOT expose:
+
+- Razorpay key secret
+- Supabase service-role key
+- database password
+- webhook secret
+
+to the browser.
+
+Only public/publishable configuration may exist in frontend code.
+
+If the current repository already has an established secure server-side pattern, preserve it rather than introducing a second architecture.
+
+==================================================
+3. DATABASE SCHEMA AUDIT BEFORE IMPLEMENTATION
+==================================================
+
+Inspect the current schema.
+
+Determine whether the existing:
+
+- orders
+- order_items
+- products
+- coupons
+- coupon_usage
+
+tables contain everything necessary.
+
+Do NOT blindly alter the schema.
+
+The order must preserve historical snapshots.
+
+At minimum, order_items should retain authoritative historical information such as:
+
+- product identity
+- product name snapshot
+- unit price snapshot
+- quantity
+- image snapshot where appropriate
+- variant/options snapshot where appropriate
+
+Historical orders must not change when the product later changes.
+
+If schema changes are necessary, create a new migration under:
+
+`supabase/migrations/`
+
+Do not rewrite old migration history unless the current development setup explicitly requires it.
+
+==================================================
+4. ORDER STATUS VS PAYMENT STATUS
+==================================================
+
+Keep these concepts separate.
+
+Order status represents fulfillment/business state, for example:
+
+- pending
+- confirmed
+- processing
+- shipped
+- delivered
+- cancelled
+
+Payment status represents payment state, for example:
+
+- pending
+- authorized
+- paid
+- failed
+- refunded
+
+Do not use a single field to represent both.
+
+If the current schema does not have sufficient separation, add the minimum required fields.
+
+Do not invent unnecessary status systems.
+
+==================================================
+5. CHECKOUT INPUT CONTRACT
+==================================================
+
+Create a strict server-side input contract.
+
+The trusted checkout function should accept only the information necessary to identify the intended purchase.
+
+Conceptually:
+
+{
+  items: [
+    {
+      productId,
+      quantity
+    }
+  ],
+  couponCode?,
+  addressId?
+}
+
+Adapt this to the actual NOVA data model.
+
+Validate:
+
+- authenticated user exists
+- product IDs are valid
+- quantities are integers
+- quantity > 0
+- reasonable maximum quantity
+- maximum number of line items
+- coupon format if supplied
+- address ownership if addressId is supplied
+
+Do NOT accept client-provided:
+
+- prices
+- totals
+- discounts
+- stock
+- tax
+- shipping
+- payment status
+
+If the existing checkout UI currently submits those values, refactor it so they are treated as display-only and are NOT trusted by the server.
+
+==================================================
+6. SERVER-SIDE PRODUCT VALIDATION
+==================================================
+
+For every requested item:
+
+Fetch the authoritative product record from PostgreSQL.
+
+Verify:
+
+- product exists
+- product is published/active
+- product is purchasable
+- current price
+- current stock
+
+Use the database values.
+
+Never trust product information sent from React.
+
+If the requested quantity exceeds stock:
+
+reject the checkout with a clear stock error.
+
+Do not partially create an order.
+
+Do not silently reduce quantity.
+
+Do not decrement inventory merely because the checkout page was opened.
+
+==================================================
+7. AUTHORITATIVE PRICE CALCULATION
+==================================================
+
+Calculate all monetary values on the trusted server.
+
+Use the database price.
+
+Do NOT calculate final order totals from browser-provided prices.
+
+Be consistent with the existing NOVA money representation.
+
+The existing database uses:
+
+`NUMERIC(10,2)`
+
+Do not introduce floating-point JavaScript arithmetic that can cause monetary precision problems.
+
+Prefer integer minor-unit calculations where practical, or carefully use decimal-safe arithmetic consistently with the existing database model.
+
+Document the chosen approach.
+
+The server must calculate:
+
+- line subtotal
+- subtotal
+- discount
+- shipping
+- tax if currently applicable
+- final total
+
+Do not invent taxes or shipping rules that NOVA does not currently have.
+
+If the current application has no tax calculation, do not suddenly add a fictional tax.
+
+If shipping is currently a fixed/zero rule, preserve that rule and document it.
+
+==================================================
+8. COUPON VALIDATION
+==================================================
+
+Coupon validation must happen server-side.
+
+Never trust:
+
+- coupon discount sent by browser
+- coupon validity sent by browser
+- coupon remaining usage sent by browser
+
+Fetch the coupon from PostgreSQL.
+
+Validate the actual existing coupon model, including applicable fields such as:
+
+- active status
+- expiration
+- usage limit
+- minimum order value
+- discount type
+- discount amount
+- applicable conditions
+
+Only implement conditions that actually exist in NOVA.
+
+Calculate the discount server-side.
+
+Prevent:
+
+- negative totals
+- discount exceeding eligible amount
+- invalid expired coupons
+- exceeding usage limits
+
+Coupon usage must eventually be recorded safely.
+
+Avoid race conditions around usage limits.
+
+If coupon usage requires atomic enforcement, use an appropriate transaction/RPC rather than trusting a browser check.
+
+==================================================
+9. ADDRESS SECURITY
+==================================================
+
+If checkout uses an `addressId`:
+
+Verify that the address belongs to:
+
+`auth.uid()`
+
+Never allow a customer to submit another customer's address ID and use it.
+
+If address snapshots are required for historical orders, copy the relevant address information into the order at order creation time.
+
+Do not make historical orders dependent on the customer's future address edits.
+
+==================================================
+10. INVENTORY — CRITICAL
+==================================================
+
+Current NOVA inventory authority is:
+
+`products.stock`
+
+Do NOT introduce variant inventory.
+
+Do NOT decrement stock in React.
+
+Do NOT decrement stock when:
+
+- item is added to cart
+- checkout page opens
+- Razorpay checkout opens
+
+Inventory must be modified only through the trusted backend/database transaction.
+
+Prevent race conditions.
+
+Example:
+
+Customer A sees stock = 1.
+Customer B sees stock = 1.
+Both attempt to buy.
+
+Only one must successfully reserve/decrement that unit.
+
+Do not implement:
+
+SELECT stock
+→ application checks stock
+→ later UPDATE stock
+
+as two independent operations without concurrency protection.
+
+Use an atomic PostgreSQL operation/RPC or transactionally safe mechanism.
+
+The operation should effectively ensure:
+
+stock >= requested quantity
+
+and then atomically decrement it.
+
+If it cannot satisfy the requested quantity, it must fail.
+
+Never allow stock to become negative.
+
+==================================================
+11. ORDER CREATION MODEL
+==================================================
+
+Do NOT create a final "paid" order before payment verification.
+
+Use a pending state.
+
+The trusted backend should create a pending order containing:
+
+- authenticated user
+- authoritative order totals
+- order status
+- payment status
+- historical order item snapshots
+
+Then create the Razorpay order associated with the NOVA order.
+
+Store only the necessary Razorpay identifiers.
+
+Never store Razorpay secrets.
+
+Do not mark the order as paid simply because Razorpay order creation succeeded.
+
+Razorpay order creation means payment has NOT yet been completed.
+
+==================================================
+12. PAYMENT AMOUNT
+==================================================
+
+The Razorpay amount must come from the trusted server-calculated order total.
+
+Never use:
+
+`clientTotal`
+
+for Razorpay amount.
+
+The trusted server should determine:
+
+`order.total`
+
+and then create the Razorpay order using that authoritative amount.
+
+Remember that Razorpay expects the payment amount in the unit required by its API.
+
+Make the conversion explicitly and safely.
+
+Do not introduce floating-point rounding errors.
+
+==================================================
+13. RAZORPAY SECRET MANAGEMENT
+==================================================
+
+Use environment/secrets only on the trusted server.
+
+Conceptually:
+
+RAZORPAY_KEY_ID
+RAZORPAY_KEY_SECRET
+RAZORPAY_WEBHOOK_SECRET
+
+The browser may receive the public Razorpay Key ID.
+
+The browser MUST NOT receive:
+
+`RAZORPAY_KEY_SECRET`
+
+The webhook secret must never be exposed to frontend code.
+
+Do not commit secrets to Git.
+
+Update `.env.example` with placeholder variable names only.
+
+Never put actual secret values into `.env.example`.
+
+==================================================
+14. RAZORPAY ORDER CREATION
+==================================================
+
+Implement the trusted server-side Razorpay order creation.
+
+The flow should be approximately:
+
+1. Authenticate Supabase user.
+2. Validate checkout input.
+3. Load products.
+4. Validate stock.
+5. Validate coupon.
+6. Calculate authoritative totals.
+7. Create pending NOVA order transactionally.
+8. Create Razorpay order using authoritative amount.
+9. Persist Razorpay order ID against NOVA order.
+10. Return safe information to browser.
+
+If Razorpay order creation fails:
+
+Do not leave an unusable order indefinitely without handling it.
+
+Use a safe pending/failed state and document cleanup/retry behavior.
+
+Do not falsely mark payment as failed merely because a temporary network error occurred if the actual payment state is unknown.
+
+==================================================
+15. PAYMENT VERIFICATION
+==================================================
+
+Implement server-side verification of Razorpay payment response.
+
+Never trust frontend success callbacks alone.
+
+The backend must verify the Razorpay payment authenticity/signature using the Razorpay secret.
+
+Verify that:
+
+- Razorpay order ID belongs to the NOVA order
+- payment belongs to the expected Razorpay order
+- payment amount matches authoritative order amount
+- currency matches expected currency
+- signature is valid
+
+Only then may payment status become `paid`/equivalent.
+
+Do not let the browser directly update:
+
+`orders.payment_status = paid`
+
+==================================================
+16. WEBHOOK HANDLER
+==================================================
+
+Create a secure Razorpay webhook Edge Function.
+
+Verify webhook authenticity using:
+
+`RAZORPAY_WEBHOOK_SECRET`
+
+Do not trust webhook payloads without signature verification.
+
+Handle relevant payment events according to Razorpay's current API/event model.
+
+The webhook must be idempotent.
+
+If Razorpay sends the same event twice:
+
+- do not create duplicate orders
+- do not decrement stock twice
+- do not record duplicate coupon usage
+
+Store/use an appropriate unique event/payment identifier where necessary.
+
+Do not build an unnecessarily large webhook event framework.
+
+Implement only the events required for NOVA's current payment flow.
+
+==================================================
+17. PAYMENT VS INVENTORY TIMING
+==================================================
+
+This is a critical design decision.
+
+Do not create a race where:
+
+- stock is permanently decremented
+- payment fails
+- inventory disappears
+
+Choose a coherent approach based on the existing schema.
+
+Preferred simple architecture for the current NOVA stage:
+
+Option A:
+- create pending order
+- reserve/decrement inventory atomically as part of order finalization after verified payment
+- prevent competing purchases appropriately
+
+OR, if inventory must be reserved before payment:
+- add explicit reservation semantics with expiration/release
+
+Do NOT implement half of a reservation system.
+
+Choose the simplest correct architecture supported by the current application.
+
+Document:
+
+- when stock changes
+- what happens if payment fails
+- what happens if payment is abandoned
+- what happens if webhook is delayed
+- what happens if payment succeeds but frontend disconnects
+
+The final system must not depend on the browser remaining open after payment.
+
+==================================================
+18. IDEMPOTENCY
+==================================================
+
+Payment/order processing must be idempotent.
+
+Potential duplicate scenarios:
+
+- user double-clicks Pay
+- browser retries request
+- network retry
+- Razorpay webhook retries
+- frontend reloads after payment
+- payment succeeds but browser never receives callback
+
+Ensure the backend does not:
+
+- create duplicate paid orders
+- decrement stock twice
+- record coupon usage twice
+
+Use appropriate unique identifiers/database constraints.
+
+Do not rely exclusively on frontend button disabling.
+
+==================================================
+19. ORDER TOTAL SNAPSHOT
+==================================================
+
+The order must preserve the exact monetary state used at purchase time.
+
+Store authoritative snapshots.
+
+At minimum, historical order information must survive later changes to:
+
+- product name
+- product price
+- product image
+- product availability
+- product stock
+- coupon configuration
+
+Do not calculate historical order totals again from current product records.
+
+==================================================
+20. CHECKOUT FRONTEND INTEGRATION
+==================================================
+
+Update `CheckoutPage.tsx` only as necessary.
+
+The frontend should:
+
+1. collect customer checkout information
+2. send trusted input identifiers/quantities to the checkout function
+3. receive authoritative checkout/payment information
+4. launch Razorpay using the safe public key/payment parameters
+5. handle payment result
+6. rely on backend verification for final payment state
+7. navigate to the appropriate order-success page only when appropriate
+
+Do not let the frontend manufacture the final order.
+
+Do not trust the frontend callback as final payment confirmation.
+
+==================================================
+21. ORDER SUCCESS PAGE
+==================================================
+
+Update the existing order success flow so it does not assume:
+
+"Razorpay callback succeeded = order paid."
+
+The page should obtain authoritative order/payment status from the backend/Supabase.
+
+If payment is still being confirmed:
+
+show a pending/processing state.
+
+Do not display a false "Payment successful" state.
+
+==================================================
+22. RLS
+==================================================
+
+Do NOT weaken existing RLS.
+
+Customers should be able to:
+
+- view their own orders
+- view their own order items through ownership
+- view their own addresses
+- view their own cart
+- view their own wishlist
+
+Customers must NOT be able to:
+
+- insert arbitrary orders directly
+- mark orders paid
+- modify order totals
+- modify inventory
+- modify product prices
+- modify coupon definitions
+- modify another customer's data
+
+Trusted server-side operations may use appropriate elevated privileges only where necessary, but keep the privileged boundary as small as possible.
+
+Never expose a service-role credential to the browser.
+
+==================================================
+23. SERVICE ROLE
+==================================================
+
+If an Edge Function needs service-role access:
+
+- use the secret only inside the Edge Function environment
+- never return it to the browser
+- never put it into React source
+- never put it into VITE_ variables
+- never commit it
+
+Use the authenticated user's identity from the verified Supabase JWT where possible.
+
+Do not use service-role as an excuse to bypass all authorization checks.
+
+The function itself must still validate:
+
+- authenticated user
+- ownership
+- requested products
+- quantities
+- addresses
+- order state
+
+==================================================
+24. DATABASE FUNCTIONS / RPC
+==================================================
+
+If PostgreSQL functions/RPC are required for atomic inventory/order operations:
+
+- create them in migrations
+- use explicit parameters
+- validate quantities
+- prevent negative stock
+- make operations transactional
+- prevent unauthorized direct execution where appropriate
+- document SECURITY INVOKER vs SECURITY DEFINER deliberately
+- set a safe `search_path` for SECURITY DEFINER functions
+
+Do not create broad unrestricted RPC functions.
+
+Do not expose an RPC that accepts arbitrary:
+
+`price`
+`discount`
+`total`
+`stock`
+
+from the client and blindly writes them.
+
+==================================================
+25. ERROR HANDLING
+==================================================
+
+Return safe, useful errors.
+
+Examples:
+
+- product unavailable
+- insufficient stock
+- invalid coupon
+- expired coupon
+- address not found
+- unauthorized
+- payment initialization failed
+- payment verification failed
+- payment pending
+
+Do not expose:
+
+- database credentials
+- internal stack traces
+- service-role keys
+- Razorpay secrets
+- unnecessary internal implementation details
+
+Log server-side diagnostic information where appropriate.
+
+==================================================
+26. FRONTEND CART VS SERVER CHECKOUT
+==================================================
+
+Do not assume the cart is authoritative.
+
+The cart tells the checkout system what the user intends to purchase.
+
+At checkout:
+
+Cart
+→ product IDs + quantities
+→ trusted backend revalidation
+→ authoritative order.
+
+A stale cart must be handled gracefully.
+
+Example:
+
+Cart says product price was ₹50,000.
+Database now says ₹55,000.
+
+The checkout must use ₹55,000.
+
+Do not silently charge ₹50,000.
+
+The frontend should display the authoritative checkout result.
+
+==================================================
+27. COUPON USAGE
+==================================================
+
+Ensure coupon usage is recorded only after the appropriate successful purchase/payment state.
+
+Do not increment coupon usage merely because:
+
+- checkout page opened
+- Razorpay order was created
+- payment was attempted
+
+Prevent duplicate usage from webhook retries.
+
+Use a unique constraint or equivalent mechanism where appropriate.
+
+Do not overengineer coupon analytics.
+
+==================================================
+28. PAYMENT CURRENCY
+==================================================
+
+NOVA currently uses INR.
+
+Preserve INR unless the existing application explicitly supports multiple currencies.
+
+Do not introduce multi-currency architecture in this task.
+
+==================================================
+29. TEST MODE / DEVELOPMENT
+==================================================
+
+Support development/testing without requiring real money movement where practical.
+
+If Razorpay test credentials are available:
+
+use Razorpay's test environment.
+
+Do not fabricate successful payment responses.
+
+Do not create fake production payment verification logic.
+
+If real Razorpay credentials are unavailable:
+
+implement the architecture and static validation, then clearly report:
+
+`REAL RAZORPAY PAYMENT TEST NOT AVAILABLE`
+
+Do not claim a payment flow was successfully tested if it wasn't.
+
+==================================================
+30. DO NOT ADD PAYMENT SECRETS
+==================================================
+
+Under no circumstances:
+
+- ask the user to paste a Razorpay secret into source code
+- hardcode credentials
+- commit secrets
+- put secrets in VITE_ variables
+- expose service-role credentials
+- expose webhook secrets
+
+Use environment/secrets configuration only.
+
+==================================================
+31. DOCUMENTATION
+==================================================
+
+Create/update:
+
+`/docs/CHECKOUT_PAYMENT_ARCHITECTURE.md`
+
+Document:
+
+### Trusted boundary
+
+Browser
+→ Edge Function
+→ PostgreSQL
+→ Razorpay
+→ webhook
+→ PostgreSQL
+
+### Authoritative values
+
+Explain where:
+
+- price
+- stock
+- coupon
+- discount
+- tax
+- shipping
+- total
+- payment state
+
+are determined.
+
+### Order lifecycle
+
+Document the states.
+
+### Payment lifecycle
+
+Document the states.
+
+### Inventory lifecycle
+
+Document exactly when stock changes.
+
+### Failure scenarios
+
+Document:
+
+- insufficient stock
+- invalid coupon
+- Razorpay creation failure
+- payment failure
+- payment pending
+- duplicate webhook
+- browser disconnect
+- webhook delayed
+- payment succeeds but frontend closes
+- retry behavior
+
+### Secrets
+
+Document where each secret belongs.
+
+==================================================
+32. VALIDATION
+==================================================
+
+Run:
+
+- TypeScript typecheck
+- ESLint
+- production build
+- relevant tests
+
+Search the entire frontend source for:
+
+- RAZORPAY_KEY_SECRET
+- RAZORPAY_WEBHOOK_SECRET
+- SUPABASE_SERVICE_ROLE_KEY
+- service_role
+- direct order inserts from React
+- direct payment-status updates from React
+- client-provided order totals being persisted
+- client-provided discounts being persisted
+- client-provided stock mutations
+
+There must be no insecure path.
+
+==================================================
+33. IMPORTANT: DO NOT CLAIM REAL PAYMENT TESTING WITHOUT IT
+==================================================
+
+At the end explicitly report:
+
+Supabase project tested:
+YES / NO
+
+Razorpay test credentials available:
+YES / NO
+
+Razorpay payment actually completed:
+YES / NO
+
+Webhook actually received and verified:
+YES / NO
+
+Do not substitute build success for integration testing.
+
+==================================================
+34. FINAL REPORT
+==================================================
+
+Return a precise report with exactly these sections:
+
+A. TRUSTED BACKEND ARCHITECTURE
+
+B. FILES CREATED
+
+C. FILES MODIFIED
+
+D. DATABASE MIGRATIONS
+
+E. CHECKOUT INPUT CONTRACT
+
+F. SERVER-SIDE PRICE CALCULATION
+
+G. COUPON VALIDATION
+
+H. INVENTORY ATOMICITY
+
+I. ORDER CREATION
+
+J. RAZORPAY ORDER CREATION
+
+K. PAYMENT VERIFICATION
+
+L. WEBHOOK
+
+M. IDEMPOTENCY
+
+N. PAYMENT/ORDER STATUS MODEL
+
+O. FRONTEND CHECKOUT INTEGRATION
+
+P. RLS / AUTHORIZATION
+
+Q. SECRET SECURITY
+
+R. FAILURE / RETRY HANDLING
+
+S. TESTING
+
+T. REMAINING RISKS
+
+U. FINAL READINESS
+
+For final readiness, use exactly one:
+
+`READY FOR PROMPT 13`
+
+or
+
+`NOT READY FOR PROMPT 13`
+
+Only say READY if:
+
+1. trusted server-side checkout exists
+2. browser cannot control authoritative price
+3. browser cannot control authoritative discount
+4. browser cannot control authoritative inventory
+5. browser cannot mark payment as paid
+6. Razorpay secret is server-only
+7. webhook verification exists
+8. payment processing is idempotent
+9. inventory handling is concurrency-safe
+10. RLS has not been weakened
+11. no critical/high security issue exists
+12. typecheck/lint/build pass
+
+If real Razorpay/Supabase integration could not be tested because credentials are unavailable, state that explicitly. Do not fabricate integration success.
+
+DO NOT begin Prompt 13.
+
+Stop after this implementation and provide the report.

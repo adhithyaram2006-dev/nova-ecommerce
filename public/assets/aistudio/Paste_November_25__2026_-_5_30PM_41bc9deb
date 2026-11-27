@@ -1,0 +1,1841 @@
+ECOMMERCE WEBSITE — COMPLETE FRONTEND MASTERPLAN
+0. Project Definition
+Project type
+A modern, premium, full-featured single-vendor ecommerce platform.
+
+For the dummy implementation, use a fictional electronics/lifestyle brand:
+NOVA
+Tagline:
+Technology, refined.
+
+The architecture must be generic enough that products can later be replaced with any category.
+Primary objective
+The website must allow a user to:
+Discover products
+      ↓
+Search / browse
+      ↓
+Filter / compare
+      ↓
+View detailed product information
+      ↓
+Select variants
+      ↓
+Add to wishlist/cart
+      ↓
+Checkout
+      ↓
+Place order
+      ↓
+Track order
+
+The frontend should feel like a real commercial ecommerce site, not an AI-generated landing page.
+1. DESIGN DIRECTION
+Visual identity
+Use a:
+- Premium
+- Modern
+- Minimal
+- Editorial
+- Technology-focused
+- High-end
+- Clean
+visual language.
+
+Avoid:
+- excessive gradients
+- random glassmorphism
+- giant rounded cards everywhere
+- excessive animations
+- generic AI landing-page aesthetics
+- excessive shadows
+- neon colors
+- unnecessary 3D elements
+The site should look credible enough that a user could believe NOVA is an actual ecommerce company.
+2. COLOR SYSTEM
+Primary
+Background:       #FAFAF9
+Surface:          #FFFFFF
+Primary text:     #111111
+Secondary text:   #6B7280
+Border:           #E5E7EB
+Primary accent:   #111111
+Success:          #16A34A
+Warning:          #D97706
+Error:            #DC2626
+
+Dark mode
+Background:       #0A0A0A
+Surface:          #171717
+Primary text:     #FAFAFA
+Secondary text:   #A3A3A3
+Border:           #262626
+
+Allow the user to switch between:
+
+Light / Dark / System
+3. TYPOGRAPHY
+Use:
+Primary
+Inter
+
+or another clean modern sans-serif.
+
+Hierarchy:
+Hero heading
+48–72px desktop
+36–44px mobile
+
+Section heading
+32–40px
+
+Product title
+16–20px
+
+Body
+14–16px
+
+Metadata
+12–14px
+
+Do not make everything huge.
+4. GLOBAL SITE STRUCTURE
+Every customer-facing page should share:
+Announcement Bar
+        ↓
+Main Header
+        ↓
+Navigation
+        ↓
+Page Content
+        ↓
+Footer
+
+On mobile:
+Mobile Header
+        ↓
+Page
+        ↓
+Mobile-friendly footer
+
+5. ANNOUNCEMENT BAR
+Top strip.
+
+Example:
+Free shipping on orders over ₹2,999 • 7-day easy returns
+
+Allow it to be dismissible.
+
+Include close button.
+6. MAIN HEADER
+Desktop:
+┌─────────────────────────────────────────────────────────┐
+│ NOVA     Shop   Categories   New Arrivals   Offers      │
+│                                                         │
+│                Search        ♡       👤       🛒        │
+└─────────────────────────────────────────────────────────┘
+
+Components:
+Logo
+NOVA
+Navigation
+Shop
+Categories
+New Arrivals
+Best Sellers
+Deals
+
+Search
+Large search field or search icon.
+Icons
+Search
+Wishlist
+Account
+Cart
+
+Cart must display:
+Cart (3)
+
+or badge:
+🛒 3
+
+7. SEARCH OVERLAY
+When search is activated:
+┌─────────────────────────────────────────┐
+│ Search products...                 ×    │
+├─────────────────────────────────────────┤
+│                                         │
+│ Popular searches                        │
+│ Headphones                              │
+│ Smart watches                           │
+│ Mechanical keyboards                    │
+│                                         │
+│ Trending products                       │
+│ [product] [product] [product]           │
+└─────────────────────────────────────────┘
+
+While typing:
+"head"
+
+show:
+Products
+────────────────
+Nova AirPods Pro
+Nova Studio Headphones
+
+Categories
+────────────────
+Headphones
+
+Search
+────────────────
+Search for "head"
+
+Search must support:
+- empty state
+- no results
+- suggestions
+- recent searches
+- popular searches
+NN/G specifically identifies search, search suggestions, query interpretation and no-result handling as important ecommerce discovery functionality. Nielsen Norman Group
+8. HOMEPAGE
+Route:
+/
+
+Homepage sections:
+1. Hero
+2. Featured Categories
+3. Best Sellers
+4. New Arrivals
+5. Promotional Banner
+6. Trending Products
+7. Why NOVA
+8. Customer Reviews
+9. Newsletter
+10. Footer
+
+9. HERO SECTION
+Large visual section.
+Copy
+Technology, refined.
+Discover thoughtfully designed devices built for the way you live, work and create.
+
+Buttons:
+[ Shop New Arrivals ]
+[ Explore Categories ]
+
+Hero image/video on right.
+
+Example dummy image concept:
+
+Premium headphones + smartwatch + smartphone arranged on minimalist desk.
+10. FEATURED CATEGORIES
+Title:
+
+Shop by category
+
+Four/six cards:
+Audio
+Mobile
+Wearables
+Computing
+Accessories
+Smart Home
+
+Each card:
+Image
+Category name
+"Explore →"
+
+Example:
+┌───────────────┐
+│               │
+│  HEADPHONES   │
+│               │
+├───────────────┤
+│ Audio →       │
+└───────────────┘
+
+11. BEST SELLERS
+Title:
+
+What everyone is buying
+
+Product carousel/grid.
+
+Each product card must contain:
+Image
+Wishlist button
+Badge
+Brand
+Product name
+Rating
+Review count
+Price
+Original price
+Discount
+Variant indicators
+Quick Add
+
+Baymard's research specifically identifies price, product title/type, thumbnail, rating/count and product variations as essential listing information. Baymard Institute
+12. PRODUCT CARD
+This component is extremely important.
+
+Create a reusable:
+<ProductCard />
+
+Structure:
+┌─────────────────────────┐
+│                    ♡    │
+│                         │
+│       PRODUCT IMAGE     │
+│                         │
+│                  -20%   │
+├─────────────────────────┤
+│ NOVA                    │
+│ Air Pro Headphones      │
+│ ★★★★★ (128)             │
+│                         │
+│ ₹7,999   ₹9,999         │
+│                         │
+│ Black • White • Silver  │
+│                         │
+│ [      Quick Add      ] │
+└─────────────────────────┘
+
+States:
+Default
+Hover
+Loading
+Out of stock
+Low stock
+Sale
+New
+Featured
+
+13. CATEGORY PAGE
+Example:
+/shop/audio
+
+Structure:
+Breadcrumb
+        ↓
+Category title
+        ↓
+Category description
+        ↓
+Subcategory links
+        ↓
+Filter + Sort
+        ↓
+Product grid
+
+Example:
+Audio
+Discover wireless headphones, earbuds and speakers designed for everyday listening.
+
+Subcategories:
+Headphones
+Earbuds
+Speakers
+Accessories
+
+14. PRODUCT LISTING PAGE
+Route:
+/shop
+/shop/audio
+/search?q=headphones
+
+Desktop:
+Breadcrumb
+
+Audio
+128 products
+
+─────────────────────────────────────
+
+Filter             Sort by: Featured
+
+─────────────────────────────────────
+
+[ Product ] [ Product ] [ Product ] [ Product ]
+[ Product ] [ Product ] [ Product ] [ Product ]
+[ Product ] [ Product ] [ Product ] [ Product ]
+
+15. FILTER SYSTEM
+Desktop sidebar:
+FILTERS
+
+Category
+□ Headphones
+□ Earbuds
+□ Speakers
+
+Brand
+□ NOVA
+□ Sony
+□ Bose
+□ JBL
+
+Price
+₹0 ───────── ₹50,000
+
+Rating
+○ 4★ & above
+○ 3★ & above
+
+Availability
+□ In stock
+
+Color
+○ Black
+○ White
+○ Silver
+
+Features
+□ Wireless
+□ ANC
+□ Bluetooth 5.3
+
+Mobile:
+
+Filters opens bottom sheet/drawer.
+
+Important:
+
+Filters should be usable, not decorative.
+
+Baymard's research treats product-list filtering, sorting and product information as a major source of ecommerce friction. Baymard Institute
+16. SORTING
+Dropdown:
+Featured
+Newest
+Price: Low to High
+Price: High to Low
+Customer Rating
+Best Selling
+Biggest Discount
+
+17. PRODUCT GRID CONTROLS
+Include:
+128 products
+
+[ Filters ]
+
+Sort:
+[ Featured ▼ ]
+
+View:
+▦  ▦
+
+Desktop:
+
+4 products per row.
+
+Tablet:
+3.
+Mobile:
+2.
+18. PAGINATION
+Use:
+← Previous
+1
+2
+3
+4
+...
+12
+Next →
+
+For the prototype, either pagination or "Load more" is acceptable.
+
+Do not create endless scrolling without a clear position/state.
+19. PRODUCT DETAIL PAGE
+This is the most important page after the homepage.
+
+NN/G describes the product page as the place where customers make the purchase decision, requiring enough information to understand the product, compare options and purchase confidently. Nielsen Norman Group
+
+Route:
+/product/nova-air-pro
+
+20. PRODUCT PAGE — ABOVE THE FOLD
+Desktop:
+┌───────────────────────┬────────────────────────────┐
+│                       │ NOVA                       │
+│                       │                            │
+│                       │ Air Pro Headphones         │
+│   PRODUCT GALLERY     │ ★★★★★ 4.8 (328 reviews)  │
+│                       │                            │
+│                       │ ₹7,999                    │
+│                       │ MRP ₹9,999                │
+│                       │ 20% OFF                   │
+│                       │                            │
+│                       │ Color                      │
+│                       │ ● Black ○ White ○ Silver  │
+│                       │                            │
+│                       │ Quantity [-] 1 [+]        │
+│                       │                            │
+│                       │ [       ADD TO CART      ] │
+│                       │ [       BUY NOW          ] │
+│                       │                            │
+│                       │ ♡ Add to Wishlist         │
+└───────────────────────┴────────────────────────────┘
+
+21. PRODUCT IMAGE GALLERY
+Main image:
+800 × 800
+
+Thumbnails:
+Front
+Side
+Back
+Lifestyle
+Close-up
+Packaging
+
+Features:
+Thumbnail navigation
+Image zoom
+Fullscreen
+Keyboard navigation
+Mobile swipe
+
+Image zoom/pan and additional views are established ecommerce product-page patterns. Nielsen Norman Group
+22. PRODUCT INFORMATION
+Every product should have:
+Brand
+Product name
+Short description
+Rating
+Review count
+Price
+MRP
+Discount
+Availability
+Delivery information
+Variants
+Quantity
+Add to cart
+Buy now
+Wishlist
+
+23. PRODUCT OPTIONS
+Example:
+Color
+● Midnight Black
+○ Arctic White
+○ Titanium Silver
+
+Storage
+128GB
+256GB
+512GB
+
+Selection must visibly change the selected variant.
+
+Unavailable variant:
+256GB
+─────
+OUT OF STOCK
+
+Don't allow users to select an unavailable combination.
+24. SHIPPING INFORMATION
+Near purchase button:
+📦 Free delivery over ₹2,999
+
+🚚 Delivery by Thursday, 28 Nov
+
+↩ 7-day easy returns
+
+✓ 1-year warranty
+
+Add:
+
+Check delivery
+Enter PIN code
+[ 605001 ] [ Check ]
+
+25. PRODUCT DETAILS ACCORDION
+Sections:
+Description
+Specifications
+What's in the box
+Shipping & Delivery
+Returns
+Warranty
+
+Example:
+Description
+Nova Air Pro delivers immersive wireless audio with adaptive active noise cancellation, 40-hour battery life and spatial audio.
+
+26. SPECIFICATIONS
+Use table:
+Specification	Details
+Driver	40mm
+Connectivity	Bluetooth 5.3
+ANC	Adaptive
+Battery	Up to 40 hours
+Charging	USB-C
+Weight	245g
+Water Resistance	IPX4
+Warranty	1 year
+
+
+Technical products benefit from clear specification presentation and comparison information. Nielsen Norman Group
+27. REVIEWS
+Section:
+Customer Reviews
+
+★★★★★ 4.8
+328 reviews
+
+████████████████ 5★ 268
+█████            4★ 42
+██               3★ 10
+█                2★ 5
+█                1★ 3
+
+Filters:
+All
+5 star
+4 star
+3 star
+2 star
+1 star
+
+Review:
+★★★★★
+
+Excellent headphones
+
+The ANC is surprisingly good...
+
+Aditya
+Verified Purchase
+2 days ago
+
+Include:
+Helpful
+Was this helpful? 👍
+
+28. CUSTOMER PHOTO REVIEWS
+Optional but visually valuable:
+Customer photos
+
+[img] [img] [img] [img]
+
+29. RELATED PRODUCTS
+Title:
+
+You may also like
+
+Products based on category.
+
+Example:
+Nova Air Pro
+Nova Buds X
+Nova Sound Mini
+Nova Travel Case
+
+30. FREQUENTLY BOUGHT TOGETHER
+Example:
+Air Pro
++
+USB-C Audio Adapter
++
+Travel Case
+
+₹9,499
+
+[ Add bundle to cart ]
+
+31. RECENTLY VIEWED
+At bottom:
+
+Recently viewed
+
+Show 4 products.
+32. WISHLIST
+Route:
+/wishlist
+
+Logged-in state:
+My Wishlist
+
+12 items
+
+[Product] [Product] [Product] [Product]
+
+Each:
+Image
+Name
+Price
+Availability
+Remove
+Add to Cart
+
+Empty:
+♡
+Your wishlist is empty.
+
+Save products you love and find them here later.
+
+[ Explore Products ]
+
+33. MINI CART
+Click cart icon.
+
+Slide-in drawer:
+┌──────────────────────────┐
+│ Your Cart            ×   │
+├──────────────────────────┤
+│                          │
+│ Product                  │
+│ ₹7,999                   │
+│ [-] 1 [+]          ×     │
+│                          │
+│ Product                  │
+│ ₹2,499                   │
+│ [-] 1 [+]          ×     │
+│                          │
+├──────────────────────────┤
+│ Subtotal       ₹10,498   │
+│                          │
+│ [ View Cart ]            │
+│ [ Checkout ]             │
+└──────────────────────────┘
+
+The mini-cart should provide feedback after adding, not attempt to replace the full cart. NN/G explicitly identifies the minicart as feedback and recommends a full cart for detailed review/editing. Nielsen Norman Group
+34. FULL CART PAGE
+Route:
+/cart
+
+Desktop:
+Your Cart
+
+──────────────────────────────────────
+
+Product           Qty       Price
+──────────────────────────────────────
+
+Image             [- 1 +]   ₹7,999
+Product name
+
+Image             [- 2 +]   ₹4,998
+
+──────────────────────────────────────
+
+Subtotal                    ₹12,997
+Shipping                       ₹199
+Discount                    -₹500
+──────────────────────────────────────
+Total                       ₹12,696
+
+[ Continue Shopping ]
+
+[ Proceed to Checkout ]
+
+35. PROMO CODE
+Have a promo code?
+
+[ NOVA500             ] [ Apply ]
+
+Success:
+✓ NOVA500 applied
+
+You saved ₹500
+
+Invalid:
+This promo code is invalid or expired.
+
+36. EMPTY CART
+Large illustration:
+Your cart is empty.
+
+Looks like you haven't added anything yet.
+
+[ Start Shopping ]
+
+37. CHECKOUT
+This should be much simpler than the normal website.
+
+No unnecessary navigation.
+
+Header:
+NOVA                 🔒 Secure Checkout
+
+Steps:
+1. Information
+2. Delivery
+3. Payment
+4. Confirmation
+
+38. CHECKOUT — CUSTOMER INFORMATION
+Contact Information
+
+Email
+[ __________________ ]
+
+Phone
+[ +91 _____________ ]
+
+Shipping Address
+
+First Name
+Last Name
+
+Address
+
+Apartment / Suite
+
+City
+
+State
+
+PIN Code
+
+[ Save address ]
+
+Provide:
+Use saved address
+Add new address
+
+Guest checkout should be possible in the final architecture rather than forcing account creation before purchase; guest checkout is explicitly covered in NN/G's checkout research. Nielsen Norman Group
+39. DELIVERY
+Options:
+○ Standard Delivery
+  3–5 business days
+  FREE
+
+○ Express Delivery
+  1–2 business days
+  ₹149
+
+40. PAYMENT UI
+For frontend prototype:
+UPI
+Credit / Debit Card
+Net Banking
+Cash on Delivery
+
+Dummy state only:
+Payment successful
+
+Later connect the real payment provider.
+
+Do not hard-code payment success into the production frontend.
+41. ORDER SUMMARY
+Right side:
+Order Summary
+
+Nova Air Pro
+₹7,999
+
+Nova Buds X
+₹3,499
+
+────────────────
+
+Subtotal     ₹11,498
+Shipping       FREE
+Discount      -₹500
+
+TOTAL        ₹10,998
+
+42. ORDER CONFIRMATION
+Route:
+/order/success
+
+Large:
+
+✓ Order confirmed
+Thank you, Aditya.
+
+Order #NVA-10482
+
+Estimated delivery:
+28 November 2026
+
+Buttons:
+[ Track Order ]
+[ Continue Shopping ]
+
+43. CUSTOMER ACCOUNT
+Route:
+/account
+
+Dashboard:
+Hello, Aditya
+
+Orders       Wishlist      Addresses
+
+3             8              2
+
+Quick links:
+My Orders
+Wishlist
+Addresses
+Profile
+Password & Security
+
+44. MY ORDERS
+Orders
+
+#NVA-10482
+₹10,998
+28 Nov 2026
+● Shipped
+
+[ View Order ]
+
+#NVA-10431
+₹4,299
+21 Nov 2026
+● Delivered
+
+Filters:
+All
+Processing
+Shipped
+Delivered
+Cancelled
+
+45. ORDER DETAIL
+Order #NVA-10482
+
+✓ Confirmed
+✓ Packed
+✓ Shipped
+○ Delivered
+
+─────────────────────
+
+Product
+Quantity
+Price
+
+─────────────────────
+
+Shipping Address
+
+Payment Method
+
+Order Summary
+
+Timeline:
+Ordered
+  ↓
+Confirmed
+  ↓
+Packed
+  ↓
+Shipped
+  ↓
+Out for delivery
+  ↓
+Delivered
+
+46. PROFILE
+Personal Information
+
+First name
+Last name
+Email
+Phone
+
+[ Save Changes ]
+
+47. ADDRESS BOOK
+Saved Addresses
+
+HOME
+
+Aditya Ram
+123 Example Street
+Pondicherry
+Tamil Nadu
+605001
+
+[ Edit ] [ Delete ]
+
+[ + Add Address ]
+
+48. FOOTER
+Large footer:
+NOVA
+
+Technology, refined.
+
+Shop
+────────────────
+All Products
+New Arrivals
+Best Sellers
+Deals
+
+Help
+────────────────
+Contact
+Shipping
+Returns
+Warranty
+FAQ
+
+Company
+────────────────
+About
+Careers
+Privacy
+Terms
+
+Follow
+────────────────
+Instagram
+YouTube
+X
+LinkedIn
+
+Payment icons:
+UPI
+Visa
+Mastercard
+Rupay
+
+49. CUSTOMER SERVICE
+Create:
+/help
+
+Sections:
+Frequently Asked Questions
+Shipping
+Returns
+Payments
+Orders
+Warranty
+Account
+
+Search:
+How can we help?
+
+[ Search help articles ]
+
+50. CONTACT PAGE
+/contact
+
+Include:
+Email
+Phone
+Support hours
+
+Contact form
+Name
+Email
+Subject
+Message
+
+[ Send Message ]
+
+51. ABOUT PAGE
+/about
+
+Content:
+Our philosophy
+Technology should disappear into your life—not complicate it.
+
+Include:
+Brand story
+Mission
+Values
+Sustainability
+Team
+
+Trust matters in ecommerce; NN/G's research specifically identifies company information, professional design and credible product information as trust-building elements. Nielsen Norman Group
+52. LEGAL PAGES
+Create:
+/privacy
+/terms
+/shipping-policy
+/return-policy
+/cookie-policy
+
+These should be real page templates, not broken links.
+53. ADMIN DASHBOARD
+This is separate from the customer site.
+
+Route:
+/admin
+
+Sidebar:
+Dashboard
+Products
+Categories
+Orders
+Customers
+Inventory
+Reviews
+Coupons
+Analytics
+Settings
+
+54. ADMIN DASHBOARD HOME
+Cards:
+Total Revenue
+₹12,48,920
+
+Orders
+1,284
+
+Customers
+8,492
+
+Products
+342
+
+Charts:
+Revenue
+Orders
+Customers
+
+55. RECENT ORDERS
+Order       Customer       Total       Status
+NVA-10482   Aditya         ₹10,998     Shipped
+NVA-10481   Priya          ₹4,299      Processing
+NVA-10480   Rahul          ₹7,999      Delivered
+
+56. LOW STOCK
+Low Stock
+
+Nova Buds X
+Only 4 left
+
+Nova Watch S
+Only 7 left
+
+Nova Keyboard
+Only 3 left
+
+57. ADMIN PRODUCT MANAGEMENT
+Products
+
+[ + Add Product ]
+
+Search products...
+
+Product
+SKU
+Price
+Stock
+Status
+Actions
+
+Actions:
+Edit
+Duplicate
+Archive
+Delete
+
+58. ADD PRODUCT
+Form:
+Product name
+Brand
+SKU
+Category
+Description
+Price
+Compare-at price
+Stock
+Images
+Variants
+Specifications
+Tags
+SEO title
+SEO description
+Status
+
+59. ADMIN ORDER MANAGEMENT
+Statuses:
+Pending
+Confirmed
+Processing
+Packed
+Shipped
+Delivered
+Cancelled
+Refunded
+
+Admin can:
+View order
+Update status
+View customer
+View payment
+View address
+Print invoice
+
+60. ADMIN CUSTOMER MANAGEMENT
+Table:
+Customer
+Email
+Orders
+Total spent
+Last order
+Status
+
+61. ADMIN INVENTORY
+SKU
+Product
+Stock
+Reserved
+Available
+Low-stock threshold
+Status
+
+Color indicators:
+Healthy
+Low
+Critical
+Out of stock
+
+62. ADMIN REVIEWS
+Review
+Customer
+Product
+Rating
+Status
+Date
+
+Actions:
+Approve
+Hide
+Delete
+
+63. ADMIN COUPONS
+Create coupon:
+Code
+NOVA500
+
+Type
+Percentage / Fixed
+
+Value
+₹500
+
+Minimum order
+₹3,000
+
+Expiry
+30 Nov 2026
+
+Usage limit
+500
+
+Active
+✓
+
+64. DUMMY PRODUCT DATABASE
+Start with 30 products.
+Audio
+Product	Price	Rating	Reviews
+Nova Air Pro	₹7,999	4.8	328
+Nova Buds X	₹3,499	4.7	512
+Nova Studio Max	₹12,999	4.9	184
+Nova Sound Mini	₹2,999	4.5	221
+Nova Buds Lite	₹1,999	4.4	389
+
+
+Mobile
+Product	Price	Rating	Reviews
+Nova X1 Pro	₹39,999	4.8	742
+Nova X1	₹29,999	4.6	521
+Nova Edge 5G	₹24,999	4.5	318
+Nova Lite 5G	₹17,999	4.4	427
+Nova Max Ultra	₹49,999	4.9	163
+
+
+Wearables
+Product	Price	Rating	Reviews
+Nova Watch S	₹8,999	4.6	283
+Nova Watch Pro	₹14,999	4.8	191
+Nova Fit Band	₹2,499	4.3	614
+Nova Ring	₹9,999	4.5	94
+Nova Watch Lite	₹5,999	4.4	338
+
+
+Computing
+Product	Price	Rating	Reviews
+Nova Mechanical 75	₹6,999	4.8	267
+Nova Air Mouse	₹1,499	4.4	188
+Nova Pro Mouse	₹3,499	4.7	154
+Nova Dock Pro	₹7,499	4.6	127
+Nova Webcam 4K	₹5,999	4.5	98
+
+
+Accessories
+Product	Price	Rating	Reviews
+Nova USB-C Hub	₹2,499	4.5	314
+Nova 100W Charger	₹2,999	4.7	426
+Nova PowerBank 20K	₹3,499	4.6	518
+Nova MagSafe Stand	₹1,999	4.4	182
+Nova Travel Case	₹1,299	4.5	231
+
+
+Smart Home
+Product	Price	Rating	Reviews
+Nova Home Hub	₹4,999	4.5	142
+Nova Smart Lamp	₹2,499	4.6	281
+Nova Smart Plug	₹999	4.3	378
+Nova Security Cam	₹4,499	4.4	219
+Nova Air Sensor	₹3,999	4.5	86
+
+
+65. PRODUCT DATA MODEL
+Every dummy product should have:
+id
+slug
+brand
+name
+category
+subcategory
+
+price
+compareAtPrice
+discountPercentage
+
+rating
+reviewCount
+
+description
+shortDescription
+
+images[]
+
+colors[]
+variants[]
+
+stock
+sku
+
+features[]
+
+specifications[]
+
+shippingInfo
+
+warranty
+
+tags[]
+
+isNew
+isFeatured
+isBestSeller
+isOnSale
+
+Example:
+{
+  "id": "nova-air-pro",
+  "brand": "NOVA",
+  "name": "Air Pro",
+  "category": "Audio",
+  "subcategory": "Headphones",
+  "price": 7999,
+  "compareAtPrice": 9999,
+  "rating": 4.8,
+  "reviewCount": 328,
+  "stock": 42,
+  "isBestSeller": true,
+  "isFeatured": true
+}
+
+66. DUMMY CUSTOMERS
+Create:
+Aditya Ram
+aditya@example.com
+
+Priya Sharma
+priya@example.com
+
+Rahul Kumar
+rahul@example.com
+
+Sneha Iyer
+sneha@example.com
+
+Arjun Menon
+arjun@example.com
+
+67. DUMMY ORDERS
+Example:
+NVA-10482
+Customer: Aditya Ram
+Status: Shipped
+Total: ₹10,998
+Date: 25 Nov 2026
+
+Order items:
+Nova Air Pro × 1
+Nova USB-C Hub × 1
+
+68. DUMMY REVIEWS
+Example:
+Aditya Ram
+★★★★★
+
+Excellent headphones
+The ANC is surprisingly good and the battery easily lasts through my workday.
+
+Verified purchase.
+Priya Sharma
+★★★★☆
+
+Great sound
+Comfortable and lightweight. The case could be smaller.
+
+Verified purchase.
+69. DUMMY COUPONS
+NOVA500
+₹500 off
+Minimum order ₹3,000
+
+WELCOME10
+10% off
+Maximum discount ₹1,000
+
+NEWUSER15
+15% off
+First order only
+
+FREESHIP
+Free shipping
+Minimum order ₹2,999
+
+70. IMPORTANT UI STATES
+Your developer must build states, not only successful screens.
+
+Every major component should account for:
+Loading
+Skeleton cards
+Skeleton text
+Skeleton images
+
+Empty
+No products
+Empty cart
+Empty wishlist
+No orders
+No reviews
+
+Error
+Something went wrong.
+
+[ Try Again ]
+
+Offline
+You're offline.
+
+Some features may be unavailable.
+
+Out of stock
+Out of stock
+[ Notify Me ]
+
+Low stock
+Only 3 left
+
+Success
+✓ Added to cart
+✓ Wishlist updated
+✓ Order confirmed
+
+71. MOBILE DESIGN
+Do not simply shrink the desktop site.
+
+Mobile needs dedicated interaction patterns.
+
+Header:
+☰    NOVA      ♡ 🛒
+
+Bottom navigation:
+Home
+Shop
+Wishlist
+Cart
+Account
+
+Product listing:
+Filters    Sort
+
+Filter opens:
+Bottom sheet
+
+Product page:
+Swipe gallery
+↓
+Product information
+↓
+Sticky Add to Cart
+
+Sticky mobile purchase bar:
+₹7,999        [ Add to Cart ]
+
+Mobile UX must be treated as a first-class experience; Baymard's research explicitly benchmarks mobile and desktop product-list behavior separately. Baymard Institute
+72. RESPONSIVE BREAKPOINTS
+Use:
+Mobile:
+< 640px
+
+Tablet:
+640–1024px
+
+Desktop:
+1024–1440px
+
+Large:
+>1440px
+
+Test at:
+390 × 844
+414 × 896
+768 × 1024
+1024 × 768
+1280 × 800
+1440 × 900
+1920 × 1080
+
+73. ANIMATIONS
+Keep them subtle.
+
+Use:
+Page fade
+Card hover
+Image transition
+Drawer slide
+Modal transition
+Button feedback
+Toast
+Skeleton shimmer
+
+Example:
+Product image:
+scale 1 → 1.03
+
+Duration:
+200–300ms
+
+Do not animate every element.
+
+The goal is:
+
+premium, not distracting.
+74. MICROINTERACTIONS
+Implement:
+Add to cart
+Click
+ ↓
+Button loading
+ ↓
+✓ Added
+ ↓
+Mini-cart opens
+
+Wishlist
+♡
+ ↓
+♥
+
+Quantity
+[-] 1 [+]
+
+Toast
+✓ Nova Air Pro added to cart
+
+75. ACCESSIBILITY
+Required:
+Keyboard navigation
+Visible focus states
+Alt text
+Semantic HTML
+ARIA where necessary
+Color contrast
+Form labels
+Error descriptions
+Accessible dialogs
+Accessible dropdowns
+Accessible carousel
+
+Do not use icons as the only way to communicate an action.
+76. SEO
+Every product page:
+Title
+Meta description
+Canonical URL
+Open Graph image
+Product structured data
+
+Example:
+NOVA Air Pro Wireless Headphones | NOVA
+
+Product URL:
+/products/nova-air-pro
+
+Not:
+/products?id=49283
+
+77. URL ARCHITECTURE
+Use:
+/
+ /shop
+ /shop/audio
+ /shop/mobile
+ /shop/wearables
+ /shop/computing
+ /shop/accessories
+ /shop/smart-home
+
+ /search?q=headphones
+
+ /product/nova-air-pro
+
+ /cart
+ /checkout
+ /order/success
+
+ /wishlist
+
+ /account
+ /account/orders
+ /account/orders/[id]
+ /account/profile
+ /account/addresses
+
+ /about
+ /contact
+ /help
+
+ /privacy
+ /terms
+ /shipping
+ /returns
+
+ /admin
+ /admin/products
+ /admin/orders
+ /admin/customers
+ /admin/inventory
+ /admin/reviews
+ /admin/coupons
+
+78. GLOBAL COMPONENT LIBRARY
+Create reusable components instead of duplicating UI.
+Navigation
+Header
+AnnouncementBar
+DesktopNav
+MobileNav
+SearchOverlay
+Breadcrumbs
+
+Products
+ProductCard
+ProductGrid
+ProductGallery
+ProductRating
+PriceDisplay
+VariantSelector
+ColorSelector
+StockIndicator
+ProductSpecifications
+ReviewCard
+ReviewSummary
+RelatedProducts
+
+Commerce
+AddToCartButton
+BuyNowButton
+QuantitySelector
+MiniCart
+CartItem
+CartSummary
+PromoCode
+ShippingEstimator
+
+Forms
+Input
+Select
+Checkbox
+Radio
+AddressForm
+SearchInput
+
+Feedback
+Toast
+Modal
+Drawer
+Alert
+Tooltip
+Skeleton
+EmptyState
+ErrorState
+
+Account
+AccountSidebar
+OrderCard
+OrderTimeline
+AddressCard
+
+Admin
+AdminSidebar
+StatCard
+DataTable
+OrderStatus
+InventoryStatus
+
+79. DUMMY IMAGE STRATEGY
+Do not make every card use the same placeholder.
+
+Create different images for:
+Product front
+Product side
+Product lifestyle
+Product close-up
+Product packaging
+
+For example:
+
+Nova Air Pro
+air-pro-front.jpg
+air-pro-side.jpg
+air-pro-lifestyle.jpg
+air-pro-detail.jpg
+air-pro-case.jpg
+
+Use consistent image ratios.
+
+Product cards:
+
+1:1
+
+Product hero:
+
+4:5 / 1:1 depending on product
+
+Banner:
+
+16:9
+80. TRUST ELEMENTS
+Homepage should include:
+✓ Secure payments
+✓ 7-day returns
+✓ 1-year warranty
+✓ Fast delivery
+✓ Verified products
+
+But don't invent fake certifications.
+
+Don't put:
+"Trusted by 10 million customers"
+
+unless the business actually has that number.
+
+Trust should be credible, not fabricated. NN/G explicitly identifies credibility and trustworthy product/company information as core ecommerce UX factors. Nielsen Norman Group
+81. ERROR PAGES
+Create:
+404
+500
+Unauthorized
+Forbidden
+
+404:
+We couldn't find that page.
+
+[ Back Home ]
+[ Shop Products ]
+
+82. PERFORMANCE REQUIREMENTS
+Frontend should:
+Lazy load images
+Optimize images
+Use responsive images
+Avoid huge JS bundles
+Avoid unnecessary libraries
+Use skeleton states
+Avoid layout shifts
+
+Target:
+Lighthouse Performance
+90+
+
+Accessibility
+90+
+
+Best Practices
+90+
+
+SEO
+90+
+
+These are targets, not guarantees.
+83. SECURITY BOUNDARY
+Even though this is a frontend masterplan, the frontend developer must understand:
+Never trust:
+Price
+Discount
+Stock
+Order total
+Payment status
+User role
+
+from the browser.
+
+Frontend displays these values.
+
+Backend/database determines them.
+84. FINAL CUSTOMER JOURNEY
+The complete journey should work:
+HOME
+ ↓
+SHOP
+ ↓
+FILTER
+ ↓
+PRODUCT
+ ↓
+SELECT VARIANT
+ ↓
+ADD TO CART
+ ↓
+MINI CART
+ ↓
+FULL CART
+ ↓
+CHECKOUT
+ ↓
+ADDRESS
+ ↓
+DELIVERY
+ ↓
+PAYMENT
+ ↓
+ORDER CONFIRMATION
+ ↓
+ACCOUNT
+ ↓
+ORDER TRACKING
+
+Every arrow must work.
+85. FINAL ADMIN JOURNEY
+ADMIN LOGIN
+ ↓
+DASHBOARD
+ ↓
+ADD PRODUCT
+ ↓
+PRODUCT APPEARS IN SHOP
+ ↓
+CUSTOMER PURCHASES
+ ↓
+ORDER APPEARS IN ADMIN
+ ↓
+ADMIN CHANGES STATUS
+ ↓
+CUSTOMER SEES STATUS
+
+This is the test that proves your frontend architecture isn't just a collection of disconnected mock screens.

@@ -1,0 +1,6 @@
+{
+  "name": "NOVA | Technology, Refined",
+  "description": "Premium e-commerce platform for thoughtfully designed devices built for the way you live, work and create.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
