@@ -4,7 +4,7 @@ import { productRepository } from './productRepository';
 
 class CartRepository {
   async getOrCreateCartId(userId: string): Promise<string> {
-    if (!SUPABASE_CONFIGURED) throw new Error('Supabase not configured');
+    if (!SUPABASE_CONFIGURED || !supabase) throw new Error('Supabase not configured');
 
     // Check existing cart
     const { data: existing, error: fetchErr } = await supabase
@@ -32,7 +32,7 @@ class CartRepository {
   }
 
   async getCartItems(userId: string): Promise<CartItem[]> {
-    if (!SUPABASE_CONFIGURED) return [];
+    if (!SUPABASE_CONFIGURED || !supabase) return [];
 
     const cartId = await this.getOrCreateCartId(userId);
     const { data, error } = await supabase
@@ -63,7 +63,7 @@ class CartRepository {
   }
 
   async saveCartItem(userId: string, cartItem: CartItem): Promise<void> {
-    if (!SUPABASE_CONFIGURED) return;
+    if (!SUPABASE_CONFIGURED || !supabase) return;
 
     const cartId = await this.getOrCreateCartId(userId);
     const row = {
@@ -83,7 +83,7 @@ class CartRepository {
   }
 
   async removeCartItem(userId: string, cartItemId: string): Promise<void> {
-    if (!SUPABASE_CONFIGURED) return;
+    if (!SUPABASE_CONFIGURED || !supabase) return;
 
     const { error } = await supabase
       .from('cart_items')
@@ -96,7 +96,7 @@ class CartRepository {
   }
 
   async clearCart(userId: string): Promise<void> {
-    if (!SUPABASE_CONFIGURED) return;
+    if (!SUPABASE_CONFIGURED || !supabase) return;
 
     const cartId = await this.getOrCreateCartId(userId);
     const { error } = await supabase

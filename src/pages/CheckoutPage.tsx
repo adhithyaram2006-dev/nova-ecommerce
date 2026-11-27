@@ -58,9 +58,10 @@ export const CheckoutPage: React.FC = () => {
     setIsProcessing(true);
 
     try {
-      if (SUPABASE_CONFIGURED && user?.id) {
+      if (SUPABASE_CONFIGURED && supabase && user?.id) {
+        const client = supabase;
         // 1. Invoke trusted Supabase Edge Function to create Razorpay order & pending NOVA order
-        const { data: edgeData, error: edgeErr } = await supabase.functions.invoke('create-razorpay-order', {
+        const { data: edgeData, error: edgeErr } = await client.functions.invoke('create-razorpay-order', {
           body: {
             items: cart.map(i => ({ productId: i.productId, quantity: i.quantity })),
             shippingMethod: deliveryMethod
@@ -84,7 +85,7 @@ export const CheckoutPage: React.FC = () => {
             order_id: razorpayOrderId,
             handler: async (response: any) => {
               try {
-                const { data: verData, error: verErr } = await supabase.functions.invoke('verify-razorpay-payment', {
+                const { data: verData, error: verErr } = await client.functions.invoke('verify-razorpay-payment', {
                   body: {
                     orderId,
                     razorpayOrderId,
@@ -118,7 +119,7 @@ export const CheckoutPage: React.FC = () => {
           return;
         } else {
           // If Razorpay script hasn't loaded in browser preview, simulate successful verification via RPC for preview mode
-          await supabase.rpc('finalize_paid_order', {
+          await client.rpc('finalize_paid_order', {
             p_order_id: orderId,
             p_razorpay_payment_id: `rpay_sim_${Date.now()}`,
             p_razorpay_signature: 'simulated_sig'

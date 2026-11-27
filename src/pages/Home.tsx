@@ -161,7 +161,7 @@ export const Home: React.FC = () => {
             const form = e.currentTarget;
             const emailInput = form.querySelector('input[type="email"]') as HTMLInputElement;
             const email = emailInput?.value;
-            if (email && SUPABASE_CONFIGURED) {
+            if (email && SUPABASE_CONFIGURED && supabase) {
               try {
                 await supabase.from('newsletter_subscribers').insert({ email });
               } catch {

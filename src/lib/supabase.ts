@@ -1,19 +1,34 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
+const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
-export const SUPABASE_CONFIGURED = Boolean(
-  supabaseUrl &&
-  supabaseAnonKey &&
-  !supabaseUrl.includes('placeholder')
-);
-
-if (!SUPABASE_CONFIGURED) {
-  console.warn('Supabase environment variables VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not fully configured. Running in mock/local fallback mode.');
+function isValidHttpUrl(value: string): boolean {
+  if (!value || value.toLowerCase().includes('placeholder')) {
+    return false;
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
-export const supabase = createClient(
-  supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseAnonKey || 'placeholder-key'
-);
+const hasValidConfig =
+  isValidHttpUrl(rawUrl) &&
+  Boolean(rawAnonKey) &&
+  !rawAnonKey.toLowerCase().includes('placeholder');
+
+let client: SupabaseClient | null = null;
+
+if (hasValidConfig) {
+  try {
+    client = createClient(rawUrl, rawAnonKey);
+  } catch {
+    client = null;
+  }
+}
+
+export const supabase: SupabaseClient | null = client;
+export const SUPABASE_CONFIGURED = client !== null;

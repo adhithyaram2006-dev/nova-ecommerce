@@ -17,7 +17,7 @@ class CustomerRepository {
   }
 
   async getProfileAsync(userId: string) {
-    if (!SUPABASE_CONFIGURED) return null;
+    if (!SUPABASE_CONFIGURED || !supabase) return null;
 
     const { data, error } = await supabase
       .from('profiles')
@@ -32,7 +32,7 @@ class CustomerRepository {
   }
 
   async updateProfileAsync(userId: string, updates: { full_name?: string; phone?: string }) {
-    if (!SUPABASE_CONFIGURED) return;
+    if (!SUPABASE_CONFIGURED || !supabase) return;
 
     const { error } = await supabase
       .from('profiles')

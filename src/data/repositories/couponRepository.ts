@@ -25,7 +25,7 @@ class CouponRepository {
   }
 
   async getCouponsAsync(): Promise<Coupon[]> {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       return this.getCoupons();
     }
 

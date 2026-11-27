@@ -2,7 +2,7 @@ import { supabase, SUPABASE_CONFIGURED } from '../../lib/supabase';
 
 class WishlistRepository {
   async getWishlist(userId: string): Promise<string[]> {
-    if (!SUPABASE_CONFIGURED) return [];
+    if (!SUPABASE_CONFIGURED || !supabase) return [];
 
     const { data, error } = await supabase
       .from('wishlists')
@@ -17,7 +17,7 @@ class WishlistRepository {
   }
 
   async addWishlistItem(userId: string, productId: string): Promise<void> {
-    if (!SUPABASE_CONFIGURED) return;
+    if (!SUPABASE_CONFIGURED || !supabase) return;
 
     const { error } = await supabase
       .from('wishlists')
@@ -29,7 +29,7 @@ class WishlistRepository {
   }
 
   async removeWishlistItem(userId: string, productId: string): Promise<void> {
-    if (!SUPABASE_CONFIGURED) return;
+    if (!SUPABASE_CONFIGURED || !supabase) return;
 
     const { error } = await supabase
       .from('wishlists')

@@ -39,7 +39,7 @@ class ProductRepository {
   }
 
   async getProductsAsync(query?: ProductQuery): Promise<Product[]> {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       return this.getProducts(query);
     }
 
@@ -86,7 +86,7 @@ class ProductRepository {
   }
 
   async getProductByIdAsync(id: string): Promise<Product | null> {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       return this.getProductById(id);
     }
 
@@ -109,7 +109,7 @@ class ProductRepository {
   }
 
   async getProductBySlugAsync(slug: string): Promise<Product | null> {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       return this.getProductBySlug(slug);
     }
 

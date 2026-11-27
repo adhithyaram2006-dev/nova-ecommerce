@@ -30,7 +30,7 @@ class ReviewRepository {
   }
 
   async getReviewsForProductAsync(productId: string): Promise<ProductReview[]> {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       return this.getReviewsForProduct(productId);
     }
 

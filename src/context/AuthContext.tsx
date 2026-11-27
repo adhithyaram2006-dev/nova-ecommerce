@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import { supabase, SUPABASE_CONFIGURED } from '../lib/supabase';
 
 export interface UserProfile {
   id: string;
@@ -26,12 +26,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const SUPABASE_CONFIGURED = Boolean(
-  import.meta.env.VITE_SUPABASE_URL &&
-  import.meta.env.VITE_SUPABASE_ANON_KEY &&
-  !import.meta.env.VITE_SUPABASE_URL.includes('placeholder')
-);
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
@@ -55,7 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       // Initialize default mock profile
       setProfile({
         id: mockRole === 'admin' ? 'mock-admin-id' : 'mock-customer-id',
@@ -98,6 +92,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const fetchProfile = async (userId: string) => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
     try {
       const { data, error } = await supabase
         .from('profiles')
@@ -133,7 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signIn = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    if (!SUPABASE_CONFIGURED || mockMode) {
+    if (!SUPABASE_CONFIGURED || !supabase || mockMode) {
       // Mock sign in
       setProfile({
         id: 'mock-user-id',
@@ -156,7 +154,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signUp = async (email: string, password: string, fullName: string): Promise<{ success: boolean; error?: string }> => {
-    if (!SUPABASE_CONFIGURED || mockMode) {
+    if (!SUPABASE_CONFIGURED || !supabase || mockMode) {
       setProfile({
         id: 'mock-user-id',
         fullName,
@@ -183,7 +181,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
-    if (SUPABASE_CONFIGURED && !mockMode) {
+    if (SUPABASE_CONFIGURED && supabase && !mockMode) {
       await supabase.auth.signOut();
     }
     setSession(null);

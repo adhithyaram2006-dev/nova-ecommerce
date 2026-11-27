@@ -25,7 +25,7 @@ class OrderRepository {
   }
 
   async getOrdersAsync(): Promise<Order[]> {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       return this.getOrders();
     }
 
@@ -103,7 +103,7 @@ class OrderRepository {
   }
 
   async updateOrderStatusAsync(id: string, status: Order['status']): Promise<void> {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       this.updateOrderStatus(id, status);
       return;
     }

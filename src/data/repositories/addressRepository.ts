@@ -3,7 +3,7 @@ import { supabase, SUPABASE_CONFIGURED } from '../../lib/supabase';
 
 class AddressRepository {
   async getAddresses(userId: string): Promise<Address[]> {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       return [];
     }
 
@@ -32,7 +32,7 @@ class AddressRepository {
   }
 
   async createAddress(userId: string, addressData: Omit<Address, 'id'>): Promise<Address> {
-    if (!SUPABASE_CONFIGURED) {
+    if (!SUPABASE_CONFIGURED || !supabase) {
       throw new Error('Supabase not configured for address creation');
     }
 
@@ -61,7 +61,7 @@ class AddressRepository {
   }
 
   async deleteAddress(userId: string, addressId: string): Promise<void> {
-    if (!SUPABASE_CONFIGURED) return;
+    if (!SUPABASE_CONFIGURED || !supabase) return;
 
     const { error } = await supabase
       .from('addresses')
